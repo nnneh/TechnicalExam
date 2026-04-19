@@ -3,22 +3,22 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 
-
 const getUser = async (req, res) => {
   const data = await User.find().select("fullName");
   res.json(data);
 };
 
-const registerUser = async (req, res) => {
-    const email = await User.find({email: req.body.email});
-    if(!email) {
-        return res.status(404).json({msg: "Email already exist"});
-    }
-    const password = await User.findOne({password: req.body.password});
-    if(!password){
-        return res.status(404).json({msg: "password"})
-    }
-}
+
+const registerNewUser = async (req, res) => {
+  //check email if exists
+  const user = await User.findOne({ email: req.body.email });
+  //if user exists return error
+  if (user) return res.status(409).json({ msg: "Email already exists" });
+  //hash req.body.password before saving to db
+  req.body.password = await bcrypt.hash(req.body.password, 10);
+  User.create(req.body);
+  res.json({ msg: "user created!" });
+};
 
 
 const loginUser = async (req, res) => {
@@ -45,7 +45,8 @@ const loginUser = async (req, res) => {
   });
 };
 
-module.exports = { getUser, loginUser };
+module.exports = { getUser,registerUser, loginUser };
+
 
 
 
